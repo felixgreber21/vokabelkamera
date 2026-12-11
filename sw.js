@@ -1,6 +1,6 @@
-// Network-first: online immer aktuell, offline aus dem Cache. Bei größeren Änderungen CACHE-Version erhöhen.
-const CACHE = 'vokabelkamera-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './hintergrund.png', './icons/icon-192.png', './icons/apple-touch-icon.png'];
+// Network-first: online immer die neuesten Lektionen, offline aus dem Cache.
+const CACHE = 'vokabeln-klasse-v1';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './lektionen.json', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
@@ -19,6 +19,6 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(e.request)
       .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))
   );
 });

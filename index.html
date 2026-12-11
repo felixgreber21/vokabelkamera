@@ -3,1018 +3,366 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vokabelkamera</title>
-<meta name="theme-color" content="#c6d0d2">
+<title>Vokabeln</title>
+<meta name="description" content="Vokabeln der Klasse lernen: Karteikarten, Quiz und Schreiben.">
+<meta name="theme-color" content="#003566">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vokabeln">
-<meta name="claude:search" content="Eine Lern-App fürs Handy im schlichten iPhone-Stil. Beim Öffnen wählt man, ob man eine neue Lektion anlegt oder eine gespeicherte übt. Neue Lektionen bekommen einen Namen, dann fotografiert man Vokabellisten und Claude liest die Wörter aus. Daraus entstehen Karteikarten, ein Multiple-Choice-Quiz und eine Schreibübung; nicht gewusste Wörter landen in einem Wiederholen-Ordner, Lektionen werden nach drei Monaten automatisch gelöscht.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* VOICE: ruhig, wie eine eingebaute iPhone-App – ein Lernbegleiter, kein Spielzeug
-   IDEA: die Einstellungen-Listen von iOS plus zwei große Auswahlkarten als Startfrage
-   PICTURE: die Auslöser-Knöpfe auf dem Startbildschirm und die umdrehbare Karteikarte
-   COLOUR/TYPE: iOS-Systemfarben, Systemschrift mit Apple-Laufweiten
-   LAYOUT: eine Spalte bis 620px, durchscheinende Tab-Leiste, Sheets fahren von unten, Lektionen schieben von rechts */
+/* VOICE: klar, ruhig, schulnah
+   IDEA: ein blauer Ordnerrücken oben, darunter die Karten; Gelb nur, wo etwas auffallen muss
+   PICTURE: der blaue Kopf mit dem Lektionsnamen und die große Karteikarte im Dashboard
+   COLOUR and TYPE: Marine #001D3D und Blau #003566 tragen alles; Gelb #FFEA00 = „Neu“ und Treffer, Orange #FDC500 = „Nicht gewusst“ und Fehler. Fira Sans.
+   LAYOUT: blauer Kopf über die ganze Breite, Inhalt in einer Spalte bis 600px */
 :root{
-  --bg:#c6d0d2;--dim:transparent;--card:#fff;--fill:#e5e5ea;--fill2:rgba(118,118,128,.12);--ink:#000;--sub:rgba(60,60,67,.6);--sep:rgba(60,60,67,.22);
-  --blue:#007aff;--green:#34c759;--red:#ff3b30;--orange:#ff9500;--indigo:#5856d6;--pink:#ff2d55;--teal:#30b0c7;--bar:rgba(249,249,249,.82);
-  --shadow:0 1px 2px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.07);
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,"Segoe UI",Roboto,sans-serif;
-  color-scheme:light;
+  color-scheme:light dark;
+  --navy:#001D3D;--blue:#003566;--yellow:#FFEA00;--amber:#FDC500;
+  --bg:#EEF2F7;--card:#FFFFFF;--text:#001D3D;--text-2:rgba(0,29,61,.65);--line:rgba(0,29,61,.12);--track:rgba(0,29,61,.1);
+  --head:#003566;--on-head:#FFFFFF;--on-head-2:rgba(255,255,255,.75);
+  --pri:#003566;--on-pri:#FFFFFF;--label:#003566;
+  --font:"Fira Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#202a2c;--dim:rgba(12,17,19,.78);--card:#1c1c1e;--fill:#2c2c2e;--fill2:rgba(118,118,128,.24);--ink:#fff;--sub:rgba(235,235,245,.6);--sep:rgba(84,84,88,.6);
-  --blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--indigo:#5e5ce6;--pink:#ff375f;--teal:#40c8e0;--bar:rgba(22,22,24,.8);--shadow:none;color-scheme:dark}}
+  --bg:#001D3D;--card:#0A2C52;--text:#FFFFFF;--text-2:rgba(255,255,255,.65);--line:rgba(255,255,255,.12);--track:rgba(255,255,255,.14);
+  --pri:#FFEA00;--on-pri:#001D3D;--label:#FFEA00}}
 :root[data-theme=dark]{
-  --bg:#202a2c;--dim:rgba(12,17,19,.78);--card:#1c1c1e;--fill:#2c2c2e;--fill2:rgba(118,118,128,.24);--ink:#fff;--sub:rgba(235,235,245,.6);--sep:rgba(84,84,88,.6);
-  --blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--indigo:#5e5ce6;--pink:#ff375f;--teal:#40c8e0;--bar:rgba(22,22,24,.8);--shadow:none;color-scheme:dark}
+  --bg:#001D3D;--card:#0A2C52;--text:#FFFFFF;--text-2:rgba(255,255,255,.65);--line:rgba(255,255,255,.12);--track:rgba(255,255,255,.14);
+  --pri:#FFEA00;--on-pri:#001D3D;--label:#FFEA00}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:17px/1.35 var(--font);letter-spacing:-.022em;overflow-x:clip;-webkit-font-smoothing:antialiased}
-html.locked{overflow:hidden}
-button,input{font:inherit;color:inherit;letter-spacing:inherit}
-button{background:none;border:0;padding:0;cursor:pointer}
-button:focus-visible,input:focus-visible,.flip:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
-.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;font:400 17px/1.35 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:clip}
+button,input,select{font:inherit;color:inherit;background:none;border:0;padding:0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 
-/* Aquarell-Hintergrund: das Vorlagenbild, im Dunkelmodus abgedunkelt */
-.wash{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(var(--dim),var(--dim)),url("hintergrund.png") center/cover no-repeat,var(--bg)}
-.view{position:relative;z-index:1}
-.sheet{background:linear-gradient(var(--dim),var(--dim)),url("hintergrund.png") center/cover no-repeat,var(--bg)!important}
-.view{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(16px,env(safe-area-inset-left,0px))}
-.vback{display:flex;align-items:center;color:var(--blue);min-height:44px;font-size:17px;margin:-8px 0 -6px -6px}
-.vback .i{width:24px;height:24px;stroke-width:2.2}
-.lt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 4px 18px}
-.lt h1{margin:0;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
-.date{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--sub);letter-spacing:0}
-.subline{margin:4px 0 0;color:var(--sub);font-size:15px;letter-spacing:-.01em}
-.navbtn{color:var(--blue);font-size:17px;min-height:44px;min-width:44px;display:grid;place-items:center;padding:0 6px}
-.gh{margin:26px 16px 7px;font-size:13px;font-weight:400;color:var(--sub);text-transform:uppercase;letter-spacing:.02em}
-.ghrow{display:flex;justify-content:space-between;align-items:flex-end;margin:26px 4px 3px 16px}
-.ghrow .gh{margin:0 0 4px}
-.ghrow .link{min-height:34px;font-size:15px}
-.note{margin:7px 16px 0;font-size:13px;color:var(--sub);letter-spacing:-.005em;line-height:1.4}
+.scr{position:fixed;inset:0;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;transition:transform .35s var(--ease)}
+.scr.r{transform:translateX(100%)}
+#home{z-index:1}#dash{z-index:10}
 
-/* Startfrage */
-.choices{display:grid;gap:12px}
-.choice{width:100%;display:grid;justify-items:center;gap:5px;background:var(--card);border-radius:22px;padding:24px 20px 22px;box-shadow:var(--shadow);text-align:center;transition:transform .12s ease-out}
-.choice:active{transform:scale(.98)}
-.choice b{font-size:21px;font-weight:600;letter-spacing:-.02em}
-.choice small{font-size:15px;color:var(--sub);max-width:30ch;letter-spacing:-.01em}
-.shutter{--c:var(--blue);width:88px;height:88px;border-radius:50%;display:grid;place-items:center;margin-bottom:8px;color:#fff;
-  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 68%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000) 100%);
-  box-shadow:0 0 0 5px var(--card),0 0 0 7px color-mix(in srgb,var(--c) 28%,transparent),0 10px 24px color-mix(in srgb,var(--c) 32%,transparent)}
-.shutter .i{width:40px;height:40px;stroke-width:1.6}
-@media (min-width:560px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.choice{padding:30px 20px 26px}.shutter{width:104px;height:104px}.shutter .i{width:46px;height:46px}}
+/* Blauer Kopf über die ganze Breite */
+.head{background:var(--head);color:var(--on-head);padding:calc(env(safe-area-inset-top,0px) + 20px) max(20px,env(safe-area-inset-right,0px)) 20px max(20px,env(safe-area-inset-left,0px))}
+.head .wrap{max-width:600px;margin:0 auto}
+.head h1{margin:0;font-size:28px;line-height:1.15;font-weight:700}
+.head p{margin:4px 0 0;font-size:15px;color:var(--on-head-2)}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-10px 0 4px -8px;padding-right:10px;color:var(--on-head);font-size:16px;font-weight:500}
+.in{max-width:600px;margin:0 auto;padding:20px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(20px,env(safe-area-inset-left,0px))}
 
-.chips{display:flex;gap:8px;overflow-x:auto;margin:16px 0 0;padding:2px 2px 4px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
+/* Startseite: nur Name und Sprache */
+.lesson{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 16px;border-radius:16px;background:var(--card);text-align:left;transition:transform .12s ease-out}
+.lesson:active{transform:scale(.985)}
+.lesson+.lesson{margin-top:10px}
+.code{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--blue);color:#FFFFFF;font-size:15px;font-weight:700;letter-spacing:.03em;flex:none}
+.lesson .t{flex:1;display:grid;gap:2px}
+.lesson b{font-size:18px;font-weight:600}
+.lesson span.l{font-size:15px;color:var(--text-2)}
+.new{height:26px;padding:0 10px;border-radius:999px;background:var(--yellow);color:var(--navy);font-size:13px;font-weight:700;display:inline-flex;align-items:center}
+.chev{width:18px;height:18px;color:var(--text-2)}
 
-/* gruppierte Listen */
-.group{background:var(--card);border-radius:12px;overflow:hidden}
-.row{display:flex;align-items:center;gap:13px;width:100%;min-height:60px;padding:9px 14px 9px 16px;text-align:left;position:relative}
-.row+.row::before{content:"";position:absolute;top:0;right:0;left:62px;border-top:.5px solid var(--sep)}
-.group.plain .row+.row::before{left:16px}
-.group.big .row+.row::before{left:73px}
-button.row:active{background:var(--fill)}
-.ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--c);flex:none}
-.ic .i{width:20px;height:20px}
-.ic.lg,.thumb{width:44px;height:44px;border-radius:10px}
-.ic.lg .i{width:24px;height:24px}
-.thumb{object-fit:cover;background:var(--fill);flex:none;display:block}
-.rt{flex:1;display:grid;gap:1px}
-.rt b{font-weight:400;overflow-wrap:anywhere}
-.rt b.s{font-weight:600}
-.rt small{font-size:14px;color:var(--sub);letter-spacing:-.01em}
-.chev{color:var(--sep);width:16px;height:16px;stroke-width:2.4}
-.tag{font-size:13px;color:var(--sub);white-space:nowrap}
-.tag.warn{color:var(--orange);font-weight:600}
-.pill{font-size:13px;font-weight:600;color:#fff;background:var(--orange);border-radius:10px;padding:1px 8px;white-space:nowrap}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--orange);flex:none}
-.del{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
-.del .i{width:16px;height:16px;stroke-width:2.6}
-.danger{color:var(--red);justify-content:center;font-weight:500}
+/* Dashboard: eine Leiste für die Lernart, darunter zwei kleine Text-Knöpfe */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:14px;background:var(--track)}
+.modes button{min-height:44px;border-radius:10px;font-size:16px;font-weight:500;color:var(--text-2)}
+.modes button[aria-pressed=true]{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,29,61,.12)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.tool{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px;font-weight:500;color:var(--text-2)}
+.tool .i{width:18px;height:18px}
+.tool.err{padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);min-height:36px;margin-block:4px}
+.tool.err[aria-pressed=true]{background:var(--amber);color:var(--navy);box-shadow:none;font-weight:600}
+.metarow{display:flex;justify-content:space-between;margin:18px 2px 8px;font-size:15px;color:var(--text-2)}
+.bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--pri);transition:width .3s ease}
 
-.empty{text-align:center;padding:44px 24px;display:grid;justify-items:center;gap:8px;color:var(--sub)}
-.empty .i{width:46px;height:46px;stroke-width:1.4;color:var(--sub)}
-.empty b{color:var(--ink);font-size:20px;font-weight:600}
-.empty p{margin:0;max-width:32ch;font-size:15px}
-.link{color:var(--blue);min-height:44px;padding:0 10px;font-size:17px}
-
-.search{width:100%;min-height:38px;border:0;border-radius:10px;background:var(--fill2);padding:0 12px;font-size:17px;margin-bottom:4px}
-.search::placeholder{color:var(--sub)}
-
-/* Knöpfe */
-.btn{min-height:50px;border-radius:14px;font-weight:600;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s ease-out,opacity .2s}
-.btn:active{transform:scale(.97)}
+.card{position:relative;margin-top:16px;min-height:300px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-content:center;justify-items:center;gap:8px;padding:28px 20px 56px;text-align:center;cursor:pointer;transition:transform .25s var(--ease)}
+.card.flip{transform:scale(.97)}
+.card small{font-size:14px;font-weight:600;color:var(--label)}
+.card .w{font-size:40px;line-height:1.1;font-weight:700;overflow-wrap:anywhere}
+.card .hint{position:absolute;left:0;right:0;bottom:18px;font-size:15px;color:var(--text-2)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;border-radius:14px;font-size:18px;font-weight:600;transition:opacity .2s,transform .12s}
+.btn:active{transform:scale(.98)}
 .btn[disabled]{opacity:.35;pointer-events:none}
-.primary{background:var(--blue);color:#fff}
-.tint{background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
-.wide{width:100%}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.trio .btn{flex-direction:column;gap:4px;min-height:78px;font-size:14px;font-weight:600;letter-spacing:-.01em;padding:0 6px}
+.btn.no{background:var(--amber);color:var(--navy)}
+.btn.yes{background:var(--pri);color:var(--on-pri)}
+.btn.block{width:100%;margin-top:14px}
+/* Kartenwechsel: kurz und deutlich */
+.card.enter{animation:cardIn .28s var(--ease) both}
+.card.out-r,.card.out-l{transition:transform .2s ease-in,opacity .2s ease-in;opacity:0;pointer-events:none}
+.card.out-r{transform:translateX(48px) rotate(3deg)}
+.card.out-l{transform:translateX(-48px) rotate(-3deg)}
+#acts.fade{opacity:.6;transition:opacity .15s}
+.pop-in{animation:popIn .22s var(--ease) both}
+#m-ok.pop{display:inline-block;animation:pop .35s var(--ease)}
+@keyframes cardIn{from{opacity:0;transform:translateX(28px) scale(.98)}}
+@keyframes popIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes pop{40%{transform:scale(1.35)}}
 
-/* Tab-Leiste */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--sep);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(8px,env(safe-area-inset-left,0px))}
-.tabbar button{flex:1;max-width:160px;display:grid;justify-items:center;gap:2px;font-size:10.5px;font-weight:500;letter-spacing:0;color:var(--sub);min-height:46px;position:relative}
-.tabbar button .i{width:25px;height:25px}
-.tabbar button.on{color:var(--blue)}
-.badge{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:12px;font-style:normal;font-weight:600;display:grid;place-items:center;padding:0 5px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);text-align:left;font-weight:500}
+.opt .st{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
+.opt.ok{background:var(--yellow);color:var(--navy);box-shadow:none}
+.opt.bad{box-shadow:inset 0 0 0 2.5px var(--amber)}
+.field{display:block;width:100%;min-height:58px;margin-top:14px;padding:0 16px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:22px;font-weight:600;color:var(--text);outline:none}
+.field:focus{box-shadow:inset 0 0 0 2px var(--blue)}
+.field::placeholder{color:var(--text-2);font-weight:400}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.keys button{min-width:44px;min-height:44px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:19px}
+/* Rückmeldung: das Feld zeigt richtig/falsch, darunter bei Fehlern nur die Lösung */
+.field.ok{background:var(--yellow);color:var(--navy);box-shadow:none}
+.field.bad{box-shadow:inset 0 0 0 2.5px var(--amber)}
+.wrong{margin-top:12px;padding:12px 16px 14px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 2.5px var(--amber);display:grid;gap:2px}
+.wrong span{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--text-2)}
+.wrong span .i{width:16px;height:16px;stroke-width:2.6;color:var(--text)}
 
-/* Sheets */
-.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .45s cubic-bezier(.32,.72,0,1);will-change:transform}
-.sheet.push{transform:translateX(100%)}
-.sheet.open{transform:none}
-.sh-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-.sh-head h2{margin:0;font-size:17px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}
-.sh-head .r{justify-self:end;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums;padding-right:6px}
-.close{justify-self:start;width:44px;height:44px;display:grid;place-items:center}
-.close span{width:30px;height:30px;border-radius:50%;background:var(--fill2);display:grid;place-items:center;color:var(--sub)}
-.close .i{width:15px;height:15px;stroke-width:2.6}
-.back{justify-self:start;display:flex;align-items:center;color:var(--blue);min-height:44px;padding-right:8px;font-size:17px}
-.back .i{width:24px;height:24px;stroke-width:2.2;margin-left:-6px}
-.sh-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.sh-in{max-width:620px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(16px,env(safe-area-inset-left,0px))}
-.bar{height:4px;background:var(--fill2)}
-.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .35s ease}
-.seg{display:flex;background:var(--fill2);border-radius:9px;padding:2px;margin:4px 0 16px}
-.seg button{flex:1;min-height:32px;border-radius:7px;font-size:13px;font-weight:500;letter-spacing:-.005em}
-.seg button.on{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.12);font-weight:600}
-.meta{margin:2px 4px 16px;font-size:14px;color:var(--sub);line-height:1.45}
-.meta b{color:var(--ink);font-weight:600}
+/* Dashboard passt auf einen Bildschirm: Kopf und Steuerung fest, die Karte füllt den Rest, Knöpfe unten mit Luft */
+#dash{display:flex;flex-direction:column}
+#dash .head{flex:none;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:14px}
+#dash .head h1{font-size:24px}
+#dash .head p{display:none}
+#dash .back{margin:0 0 0 -8px;min-height:40px}
+#dash .in{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-top:14px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 32px)}
+#dash .modes,#dash .tools,#dash .metarow,#dash .bar{flex:none}
+#dash .metarow{margin:10px 2px 6px}
+#stage{flex:1;min-height:0;display:flex;flex-direction:column}
+#stage .card{flex:1 1 auto;min-height:120px;margin-top:12px}
+/* Karteikarten: Karte etwas niedriger, Antwortknöpfe minimal größer und unten */
+#stage .card#card{max-height:280px}
+#stage #acts{margin-top:auto;padding-top:14px}
+#stage #acts .duo{margin-top:0}
+#stage #acts .btn{min-height:66px;font-size:19px}
+#stage .card.small{min-height:92px;padding:14px 16px 16px;cursor:default}
+#stage .card.small .w{font-size:clamp(26px,8vw,34px)}
+#stage .opts{flex:none;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+#stage .opt{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;min-height:76px;padding:8px 10px;font-weight:600}
+#stage .opt .st{margin:0;font-size:13px}
+#stage .opt .st:empty{display:none}
+#stage .opt .st .i{width:14px;height:14px}
+#stage .keys{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#stage .keys::-webkit-scrollbar{display:none}
+#stage .keys button{flex:none}
+#stage .field,#stage .wrong,#stage .btn.block,#stage #acts,#stage .done,#stage .empty{flex:none}
+#stage .done,#stage .empty{margin-top:12px}
+@media (max-height:620px){#dash .tools{margin-top:2px}#dash .modes button{min-height:40px}#stage .btn{min-height:52px}#dash .in{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+  #stage .card.small{min-height:64px;padding:10px 14px}#stage .card.small .w{font-size:26px}#stage .card.small small{font-size:13px}#stage .opt{min-height:64px}
+  #stage .field{min-height:50px;margin-top:10px;font-size:20px}#stage .wrong{margin-top:8px;padding:8px 14px 10px}#stage .wrong b{font-size:20px}#stage .btn.block{margin-top:10px}}
+.wrong b{font-size:24px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+.empty{margin-top:16px;padding:40px 20px;border-radius:20px;background:var(--card);text-align:center}
+.empty b{display:block;font-size:20px}
+.empty p{margin:6px 0 0;color:var(--text-2)}
+.done{margin-top:16px;padding:28px 20px;border-radius:20px;background:var(--card);text-align:center}
+.done .big{font-size:48px;font-weight:700;line-height:1}
+.done p{margin:8px 0 0;color:var(--text-2)}
 
-/* Fotos */
-.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.ph{aspect-ratio:3/4;border-radius:12px;overflow:hidden;position:relative;background:var(--fill)}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-button.ph{padding:0}
-.ph .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
-.ph .x .i{width:14px;height:14px;stroke-width:2.8}
-.addph{aspect-ratio:3/4;border-radius:12px;border:1.5px dashed var(--sep);display:grid;place-content:center;justify-items:center;gap:6px;color:var(--blue);font-size:14px;font-weight:500;padding:6px;text-align:center}
-.busy{display:grid;justify-items:center;gap:14px;padding:70px 20px;text-align:center;color:var(--sub)}
-.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--fill);border-top-color:var(--blue);animation:sp .9s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.err{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:14px}
-.viewer{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.94);display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 60px) 12px calc(env(safe-area-inset-bottom,0px) + 20px)}
-.viewer img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
-.viewer .close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:max(12px,env(safe-area-inset-right,0px))}
-.viewer .close span{background:rgba(255,255,255,.18);color:#fff}
+/* Ladebildschirm */
+.splash{position:fixed;inset:0;z-index:60;background:var(--head);color:#FFFFFF;display:grid;place-items:center;transition:opacity .35s ease}
+.splash.gone{opacity:0;pointer-events:none}
+.stack{position:relative;width:64px;height:64px;margin:0 auto 16px}
+.stack i{position:absolute;width:46px;height:46px;border-radius:12px;animation:in .6s var(--ease) both}
+.stack i:nth-child(1){left:0;top:0;background:#FFFFFF}
+.stack i:nth-child(2){left:9px;top:9px;background:var(--amber);animation-delay:.08s}
+.stack i:nth-child(3){left:18px;top:18px;background:var(--yellow);animation-delay:.16s}
+.splash b{display:block;text-align:center;font-size:24px;font-weight:700}
+@keyframes in{from{opacity:0;transform:translate(-8px,-8px)}}
 
-.field{display:grid;gap:2px;padding:10px 16px;position:relative}
-.field label{font-size:13px;color:var(--sub)}
-.field input,.pair input{border:0;background:none;padding:2px 0;font-size:17px;width:100%;outline-offset:4px}
-.field.req{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--blue) 45%,transparent);border-radius:12px}
-.field+.field::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
-.fixed{font-weight:600}
-.pair{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 16px;position:relative}
-.pair+.pair::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
-.pair .two{flex:1;display:grid;gap:2px}
-.pair .two input:first-child{font-weight:600}
-.pair .two input:last-child{color:var(--sub)}
-.pair .ai{font-size:11px;color:var(--indigo);font-weight:600;letter-spacing:0}
-.foot{position:sticky;bottom:0;padding:12px 0 calc(env(safe-area-inset-bottom,0px) + 6px)}
-.tf{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--card);padding:0 16px;font-size:17px;-webkit-appearance:none;appearance:none;box-shadow:none}
-.tf::placeholder{color:var(--sub)}
-.tf:focus,.tf:focus-visible{outline:none}
-.ask{margin:18px 4px 16px;font-size:28px;line-height:1.12;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
-.hint{font-size:13px;color:var(--sub);text-align:center;margin:8px 0 0;min-height:1em}
-
-/* Karteikarte */
-.flip{perspective:1400px;height:min(50vh,340px);cursor:pointer;border-radius:22px}
-.flip-in{position:relative;height:100%;transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
-.flip.on .flip-in{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:var(--card);border-radius:22px;box-shadow:var(--shadow);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:12px}
-.back-face{transform:rotateY(180deg)}
-.face .lg,.prompt .lg{font-size:13px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
-.face b{font-size:clamp(28px,8vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.025em;overflow-wrap:anywhere}
-.face small{font-size:14px;color:var(--sub)}
-.pair-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
-
-/* Quiz & Schreiben */
-.prompt{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:30px 20px;text-align:center;display:grid;gap:10px;margin-bottom:16px}
-.prompt b{font-size:clamp(26px,7.5vw,36px);line-height:1.12;font-weight:700;letter-spacing:-.025em;overflow-wrap:anywhere}
-.opts{display:grid;gap:10px}
-.opt{min-height:56px;border-radius:14px;background:var(--card);padding:10px 16px;text-align:left;font-size:17px;display:flex;align-items:center;gap:10px;box-shadow:inset 0 0 0 1.5px transparent;transition:transform .1s ease-out,background .2s}
-.opt:active{transform:scale(.98)}
-.opt.ok{background:color-mix(in srgb,var(--green) 18%,var(--card));box-shadow:inset 0 0 0 1.5px var(--green)}
-.opt.no{background:color-mix(in srgb,var(--red) 15%,var(--card));box-shadow:inset 0 0 0 1.5px var(--red)}
-.opt.dim{opacity:.45}
-.answer{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--card);padding:0 16px;font-size:20px;box-shadow:inset 0 0 0 1.5px var(--sep)}
-.answer.ok{box-shadow:inset 0 0 0 2px var(--green)}
-.answer.no{box-shadow:inset 0 0 0 2px var(--red)}
-.answer.near{box-shadow:inset 0 0 0 2px var(--orange)}
-.keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
-.keys button{min-width:40px;min-height:40px;border-radius:9px;background:var(--card);box-shadow:0 1px 0 var(--sep);font-size:18px}
-.keys button:active{background:var(--fill)}
-.fb{border-radius:14px;padding:12px 14px;margin-top:12px;font-size:16px;display:grid;gap:4px}
-.fb.ok{background:color-mix(in srgb,var(--green) 15%,transparent)}
-.fb.no{background:color-mix(in srgb,var(--red) 13%,transparent)}
-.fb.near{background:color-mix(in srgb,var(--orange) 15%,transparent)}
-.fb b{font-weight:600}
-.fb .link{justify-self:start;padding:0;min-height:34px;font-size:15px}
-.mt{margin-top:14px}
-
-/* Ergebnis */
-.result{display:grid;justify-items:center;text-align:center;gap:6px;padding:20px 0 8px}
-.ring{width:150px;height:150px;margin-bottom:10px}
-.ring circle{fill:none;stroke-width:12}
-.ring .tr{stroke:var(--fill)}
-.ring .pr{stroke:var(--green);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1)}
-.ring text{fill:var(--ink);font:700 34px var(--font);letter-spacing:-.03em}
-.result h3{margin:0;font-size:24px;letter-spacing:-.02em}
-.result p{margin:0;color:var(--sub)}
-.stackbtns{display:grid;gap:10px;margin-top:22px}
-
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translate(-50%,20px);opacity:0;z-index:80;background:color-mix(in srgb,var(--ink) 88%,transparent);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:15px;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);transition:opacity .25s,transform .35s cubic-bezier(.32,.72,0,1);pointer-events:none}
-.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{color:color-mix(in srgb,var(--blue) 70%,var(--bg));font-weight:600;min-height:32px;white-space:nowrap}
-.sheet.open~.toast{bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
-
-@media (prefers-reduced-motion:reduce){
-  .sheet,.sheet.push{transition:opacity .2s;transform:none;opacity:0}.sheet.open{opacity:1}
-  .flip-in{transition:none}.flip.on .flip-in{transform:none}.back-face{transform:none}
-  .flip.on .front,.flip:not(.on) .back-face{opacity:0}
-  .ring .pr{transition:none}.spin{animation-duration:2.5s}
-}
-@media (prefers-reduced-transparency:reduce){.tabbar,.sh-head{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){.scr,.card,.lesson{transition:none}.stack i,.card.enter,.pop-in,#m-ok.pop{animation:none}}
+@media (prefers-contrast:more){:root{--line:rgba(0,29,61,.5)}}
 </style>
 </head>
 <body>
-<div class="wash" aria-hidden="true"></div>
 
-<main id="v-home" class="view">
-  <header class="lt"><div><p class="date" id="today"></p><h1>Was möchtest du machen?</h1></div></header>
-  <div class="choices">
-    <button class="choice" id="choose-new" type="button">
-      <span class="shutter"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 8.5A2.5 2.5 0 0 1 6 6h1.8l1.3-1.9a1.4 1.4 0 0 1 1.2-.6h3.4a1.4 1.4 0 0 1 1.2.6L16.2 6H18a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5z"/><circle cx="12" cy="12.6" r="3.6"/></svg></span>
-      <b>Neue Lektion</b>
-    </button>
-    <button class="choice" id="choose-old" type="button">
-      <span class="shutter" style="--c:var(--indigo)"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.3l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v7.8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg></span>
-      <b>Lektion üben</b>
-    </button>
-  </div>
+<div class="splash" id="splash" role="status" aria-label="App wird geladen"><div><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><b>Vokabeln</b></div></div>
+
+<!-- Startseite -->
+<main class="scr" id="home">
+  <div class="head"><div class="wrap"><h1>Vokabeln</h1><p>Wähle eine Lektion</p></div></div>
+  <div class="in" id="list"></div>
 </main>
 
-<main id="v-lessons" class="view" hidden>
-  <button class="vback" type="button" data-tab-go="home"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Start</button>
-  <header class="lt"><div><h1>Lektionen</h1><p class="subline" id="ls-sub">&nbsp;</p></div>
-    <button class="navbtn" id="add" type="button" aria-label="Lektion von Hand anlegen"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  </header>
-  <input class="search" id="q" type="search" placeholder="Wort oder Lektion suchen" autocomplete="off">
-  <div id="ls-body"></div>
-</main>
-
-<main id="v-review" class="view" hidden>
-  <button class="vback" type="button" data-tab-go="lessons"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Lektionen</button>
-  <header class="lt"><div><h1>Wiederholen</h1><p class="subline" id="rv-sub">&nbsp;</p></div></header>
-  <div id="rv-body"></div>
-</main>
-
-
-<nav class="tabbar" aria-label="Navigation">
-  <button type="button" data-tab-go="home" id="go-home" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Start</span></button>
-</nav>
-
-<input type="file" id="file" accept="image/*" multiple hidden>
-
-<section class="sheet push" id="sheet-lesson" hidden aria-label="Lektion">
-  <div class="sh-head"><button class="back" type="button" data-close="lesson"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Zurück</button><h2 id="le-title"></h2><span class="r"></span></div>
-  <div class="sh-body"><div class="sh-in" id="le-body"></div></div>
-</section>
-
-<section class="sheet" id="sheet-cap" hidden aria-label="Neue Lektion">
-  <div class="sh-head"><button class="close" type="button" data-close="cap" aria-label="Abbrechen"><span><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button><h2 id="cap-title">Neue Lektion</h2><span class="r"></span></div>
-  <div class="sh-body"><div class="sh-in" id="cap-body"></div></div>
-</section>
-
-<section class="sheet" id="sheet-play" hidden aria-label="Übung">
-  <div class="sh-head"><button class="close" type="button" data-close="play" aria-label="Übung beenden"><span><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button><h2 id="pl-title"></h2><span class="r" id="pl-count"></span></div>
-  <div class="bar"><i id="pl-bar"></i></div>
-  <div class="sh-body"><div class="sh-in">
-    <div class="seg" id="pl-seg">
-      <button type="button" data-dir="f2d" id="seg-f2d">Fremd → Deutsch</button>
-      <button type="button" data-dir="d2f" id="seg-d2f">Deutsch → Fremd</button>
-      <button type="button" data-dir="mix" id="seg-mix">Gemischt</button>
-    </div>
-    <div id="pl-body"></div>
+<!-- Dashboard -->
+<section class="scr r" id="dash">
+  <div class="head"><div class="wrap">
+    <button class="back" data-back><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Lektionen</button>
+    <h1 id="d-name"></h1><p id="d-sub"></p>
   </div></div>
+  <div class="in">
+    <div class="modes" role="group" aria-label="Lernart">
+      <button data-mode="cards" aria-pressed="true">Karten</button><button data-mode="quiz" aria-pressed="false">Quiz</button><button data-mode="write" aria-pressed="false">Schreiben</button>
+    </div>
+    <div class="tools">
+      <button class="tool" id="dir-btn" aria-label="Richtung wechseln"><svg class="i" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span id="dir-t"></span></button>
+      <button class="tool err" id="err-btn" aria-pressed="false"></button>
+    </div>
+    <div class="metarow"><span id="m-pos"></span><span id="m-ok"></span></div>
+    <div class="bar" aria-hidden="true"><i id="m-bar"></i></div>
+    <div id="stage"></div>
+  </div>
 </section>
-
-<div class="viewer" id="viewer" hidden><img id="viewer-img" alt="Foto der Lektion"><button class="close" type="button" data-close="viewer" aria-label="Foto schließen"><span><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>
-
-<div class="toast" id="toast" role="status"><span id="toast-t"></span><button type="button" id="toast-a" hidden></button></div>
 
 <script>
 {
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* Lektionen kommen aus lektionen.json (aus der Vokabelkamera exportiert); Fehler-Ordner und Fortschritt bleiben auf diesem Gerät */
+const CODES = { 'französisch': 'FR', 'englisch': 'EN', 'spanisch': 'ES', 'italienisch': 'IT', 'latein': 'LA', 'portugiesisch': 'PT', 'russisch': 'RU', 'griechisch': 'GR' };
+const ACCENTS = { 'französisch': 'é è ê ë à â ç î ï ô û ù œ', 'spanisch': 'á é í ó ú ñ ü ¿ ¡', 'italienisch': 'à è é ì ò ù', 'portugiesisch': 'á â ã à ç é ê í ó ô õ ú' };
+const code = lang => CODES[lang.toLowerCase()] || lang.slice(0, 2).toUpperCase();
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const ICON = {
-  cards: '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="7" width="13" height="12" rx="2"/><path d="M8 4.5h10.5A2 2 0 0 1 20.5 6.5V15"/></svg>',
-  quiz: '<svg class="i" viewBox="0 0 24 24"><path d="M10 7h10M10 12h10M10 17h10"/><path d="M3.5 7l1.4 1.4L7.2 6M3.5 12l1.4 1.4L7.2 11M3.5 17l1.4 1.4L7.2 16"/></svg>',
-  write: '<svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.2 19z"/><path d="M14 6.8l3.2 3.2"/></svg>',
-  chev: '<svg class="i chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
-  folder: '<svg class="i" viewBox="0 0 24 24"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.3l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v7.8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg>',
-  repeat: '<svg class="i" viewBox="0 0 24 24"><path d="M4.5 11a7.5 7.5 0 0 1 13-4.6L19.5 8.5"/><path d="M19.5 4v4.5H15"/><path d="M19.5 13a7.5 7.5 0 0 1-13 4.6L4.5 15.5"/><path d="M4.5 20v-4.5H9"/></svg>',
-  shuffle: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h3.5c4.5 0 4.5 10 9 10H20M4 17h3.5c1.6 0 2.6-1.2 3.4-2.8M13.1 9.8C13.9 8.2 14.9 7 16.5 7H20"/><path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg>',
-  x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  minus: '<svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg>',
-  plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-  cam: '<svg class="i" viewBox="0 0 24 24"><path d="M3.5 8.5A2.5 2.5 0 0 1 6 6h1.8l1.3-1.9a1.4 1.4 0 0 1 1.2-.6h3.4a1.4 1.4 0 0 1 1.2.6L16.2 6H18a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5z"/><circle cx="12" cy="12.6" r="3.6"/></svg>'
-};
-const MODES = { cards: 'Karteikarten', quiz: 'Quiz', write: 'Schreiben' };
-const COLORS = ['var(--blue)', 'var(--orange)', 'var(--green)', 'var(--indigo)', 'var(--pink)', 'var(--teal)'];
-const ACCENTS = {
-  'französisch': 'é è ê ë à â ç î ï ô û ù œ',
-  'spanisch': 'á é í ó ú ñ ü ¿ ¡',
-  'italienisch': 'à è é ì ò ù',
-  'portugiesisch': 'á â ã à ç é ê í ó ô õ ú'
-};
-const SAMPLE = [
-  ['la maison','das Haus'],['le chat','die Katze'],['le chien','der Hund'],["l'école (f)",'die Schule'],
-  ['le livre','das Buch'],['la voiture','das Auto'],['manger','essen'],['parler','sprechen'],
-  ["aujourd'hui",'heute'],['toujours','immer'],['la fenêtre','das Fenster'],['le frère','der Bruder']
-];
-const KEEP_MONTHS = 3;
-const expiry = ts => { const d = new Date(ts); d.setMonth(d.getMonth() + KEEP_MONTHS); return d.getTime(); };
-const daysLeft = ts => Math.ceil((expiry(ts) - Date.now()) / 86400000);
-const fmtLong = ts => new Date(ts).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
-const fmtShort = ts => { const d = new Date(ts); return d.toLocaleDateString('de-DE', d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
-const photoSrc = id => '/_blob/' + encodeURIComponent(id);
+const norm = s => String(s || '').normalize('NFC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/\s*\([^)]*\)/g, '').replace(/[.!?¡¿,;:]+$/g, '').replace(/\s+/g, ' ').trim();
+const same = (input, target) => { const n = norm(input); return [target, ...String(target).split(/\s*[\/;]\s*/)].some(v => norm(v) === n); };
+const chev = '<svg class="i chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const tick = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const cross = '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let LESSONS = [];
 
-/* ---------- Speicher: Claude-Datenbank (privat pro Person), sonst nur dieses Gerät ---------- */
-const LS = 'vokabelkamera.items.v1', LS_SEEN = 'vokabelkamera.dbSeen';
-let items = (() => { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch (e) { return []; } })();
-let col = null, ready = false, serverSeen = false, purged = false;
-const queue = {};
-const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(items)); } catch (e) {} };
-function writeRemote(it) {
-  if (!col) return;
-  const data = { ...it };
-  queue[it.id] = (queue[it.id] || Promise.resolve()).then(() => col.doc(it.id).set(data)).catch(e => console.warn('Speichern fehlgeschlagen', e));
-}
-function deleteRemote(id) {
-  if (!col) return;
-  queue[id] = (queue[id] || Promise.resolve()).then(() => col.doc(id).delete()).catch(e => console.warn('Löschen fehlgeschlagen', e));
-}
-function upsert(list, quiet) {
-  for (const it of list) {
-    const i = items.findIndex(x => x.id === it.id);
-    if (i < 0) items.push(it); else items[i] = it;
-    writeRemote(it);
-  }
-  saveLocal(); if (!quiet) render();
-}
-function removeIds(ids) {
-  const set = new Set(ids);
-  items = items.filter(x => !set.has(x.id)); set.forEach(deleteRemote); saveLocal(); render();
-}
-async function connect() {
-  const done = () => { ready = true; render(); purge(); };
-  if (!window.claude || !window.claude.use) return done();
-  const timer = setTimeout(() => { if (!ready) done(); }, 10000);
+async function load() {
   try {
-    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    if (!db || !user) { clearTimeout(timer); return done(); }
-    const uid = await user.id();
-    col = db.collection('data/users/' + uid);
-    col.onSnapshot(snap => {
-      const fromCache = !!(snap.metadata && snap.metadata.fromCache);
-      const remote = snap.docs.map(d => ({ ...d.data(), id: d.id }));
-      let seen = false; try { seen = localStorage.getItem(LS_SEEN) === '1'; } catch (e) {}
-      if (!remote.length && fromCache) return;
-      clearTimeout(timer);
-      if (!remote.length && !seen && items.length) items.forEach(writeRemote);
-      else { items = remote; saveLocal(); }
-      if (!fromCache) { serverSeen = true; try { localStorage.setItem(LS_SEEN, '1'); } catch (e) {} }
-      done();
-    }, err => { console.warn(err); col = null; clearTimeout(timer); done(); });
-  } catch (e) { console.warn(e); clearTimeout(timer); done(); }
+    const r = await fetch('lektionen.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    LESSONS = (j.lessons || []).filter(l => l && l.name && Array.isArray(l.words) && l.words.length)
+      .map(l => ({ id: String(l.id), name: String(l.name), lang: String(l.lang || 'Fremdsprache'), added: +l.added || 0,
+        words: l.words.filter(w => w && w.f && w.g).map(w => [String(w.g), String(w.f)]) }))
+      .filter(l => l.words.length).sort((a, b) => b.added - a.added);
+  } catch (e) { LESSONS = null; }
+  renderList();
+}
+function renderList() {
+  const list = $('#list');
+  if (LESSONS === null) { list.innerHTML = `<div class="empty"><b>Keine Verbindung</b><p>Die Lektionen konnten nicht geladen werden. Prüfe dein Internet und öffne die App neu.</p></div>`; return; }
+  if (!LESSONS.length) { list.innerHTML = `<div class="empty"><b>Noch keine Lektionen</b><p>Sobald Lektionen freigegeben sind, erscheinen sie hier.</p></div>`; return; }
+  const fresh = Date.now() - 14 * 86400000;
+  list.innerHTML = LESSONS.map((l, i) => `<button class="lesson" data-lesson="${esc(l.id)}">
+    <span class="code" aria-hidden="true">${esc(code(l.lang))}</span>
+    <span class="t"><b>${esc(l.name)}</b><span class="l">${esc(l.lang)}</span></span>
+    ${i === 0 && l.added > fresh ? '<span class="new">Neu</span>' : ''}${chev}</button>`).join('');
 }
 
-/* Lektionen, die älter als 3 Monate sind, samt Wörtern und Fotos löschen */
-async function purge() {
-  if (purged || !ready || (col && !serverSeen)) return;
-  purged = true;
-  const now = Date.now(), m = setMap();
-  const oldSets = sets().filter(s => typeof s.created === 'number' && expiry(s.created) <= now);
-  const oldIds = new Set(oldSets.map(s => s.id));
-  const oldWords = words().filter(w => oldIds.has(w.set) || (!m.has(w.set) && typeof w.created === 'number' && expiry(w.created) <= now));
-  if (!oldSets.length && !oldWords.length) return;
-  removeIds([...oldSets, ...oldWords].map(x => x.id));
-  if (openLessonId && (oldIds.has(openLessonId) || (openLessonId === '_none' && !wordsIn('_none').length))) closeSheet('lesson');
-  toast(oldSets.length ? `${plural(oldSets.length, 'Lektion', 'Lektionen')} älter als 3 Monate gelöscht` : `${plural(oldWords.length, 'altes Wort', 'alte Wörter')} gelöscht`);
-  const photos = oldSets.flatMap(s => s.photos || []);
-  if (photos.length && window.claude && window.claude.use) {
-    try { const a = await window.claude.use('assets'); if (a) for (const id of photos) await a.delete(id).catch(() => {}); } catch (e) {}
-  }
+/* Dashboard-Zustand */
+let L = null, deck = 'all', mode = 'cards', dir = 'd2f', errors = new Set(), order = [], pos = 0, ok = 0, flipped = false, answered = false;
+const errKey = () => 'vokabeln.fehler.' + L.id;
+function saveErrors() { store.set(errKey(), [...errors].map(i => L.words[i][1])); }
+function open(id) {
+  L = LESSONS.find(x => x.id === id); if (!L) return;
+  const saved = store.get(errKey()) || [];
+  errors = new Set(L.words.map((w, i) => saved.includes(w[1]) ? i : -1).filter(i => i >= 0)); deck = 'all';
+  $('#d-name').textContent = L.name; $('#d-sub').textContent = `${L.lang} · ${L.words.length} Wörter`;
+  mode = 'cards'; dir = 'd2f'; start();
+  $('#dash').scrollTop = 0; $('#dash').classList.remove('r');
 }
-
-/* ---------- Daten-Hilfen ---------- */
-let tab = 'home', openLessonId = null, lessonEditing = false, delArm = false;
-const words = () => items.filter(x => x.kind !== 'set');
-const sets = () => items.filter(x => x.kind === 'set').sort((a, b) => (b.created || 0) - (a.created || 0));
-const setMap = () => new Map(sets().map(s => [s.id, s]));
-function wordsIn(lesson) {
-  const m = setMap();
-  return words().filter(w => lesson === 'all' || (m.has(w.set) ? w.set : '_none') === lesson);
+function start() {
+  const src = deck === 'err' ? [...errors] : L.words.map((_, i) => i);
+  order = shuffle(src); pos = 0; ok = 0; render();   /* immer alle Wörter, jedes Mal neu gemischt */
 }
-function lessons() {
-  const l = sets().map(s => ({ id: s.id, name: s.name, set: s }));
-  if (wordsIn('_none').length) l.push({ id: '_none', name: 'Ohne Lektion', set: null });
-  return l;
+function q(idx) {
+  const d = dir, [de, fo] = L.words[idx], other = L.lang;
+  const toF = d === 'd2f' || (d === 'mix' && idx % 2 === 0);
+  return toF ? { from: 'Deutsch', front: de, back: fo, backLang: other } : { from: other, front: fo, back: de, backLang: 'Deutsch' };
 }
-const lessonName = id => id === '_none' ? 'Ohne Lektion' : ((setMap().get(id) || {}).name || 'Lektion');
-const lessonColor = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
-const findSet = name => { const n = name.trim().toLowerCase(); return sets().find(s => String(s.name).trim().toLowerCase() === n); };
-
-function norm(s) {
-  return String(s || '').normalize('NFC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/\s*\([^)]*\)/g, '')
-    .replace(/[.!?¡¿,;:]+$/g, '').replace(/\s+/g, ' ').trim();
-}
-const bare = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/æ/g, 'ae');
-const noArt = s => s.replace(/^(l'\s*|(le|la|les|un|une|des|the|an|a|el|los|las|il|lo|gli|uno|una|der|die|das)\s+)/, '');
-function check(input, target) {
-  const n = norm(input);
-  const variants = [target, ...String(target).split(/\s*[\/;]\s*/)].map(norm).filter(Boolean);
-  if (variants.some(v => v === n)) return 'ok';
-  if (variants.some(v => bare(v) === bare(n))) return 'accent';
-  if (variants.some(v => noArt(bare(v)) === noArt(bare(n)))) return 'article';
-  return 'no';
-}
-function grade(id, ok) {
-  const it = items.find(x => x.id === id); if (!it) return;
-  const n = { ...it, seen: (it.seen || 0) + 1 };
-  if (ok) { n.streak = (it.streak || 0) + 1; if (n.review && n.streak >= 2) n.review = false; }
-  else { n.streak = 0; n.review = true; n.wrong = (it.wrong || 0) + 1; }
-  upsert([n], true);
-}
-let toastTimer;
-function toast(text, action, fn) {
-  const t = $('#toast'), a = $('#toast-a');
-  $('#toast-t').textContent = text;
-  a.hidden = !action; a.textContent = action || ''; a.onclick = () => { t.classList.remove('show'); fn && fn(); };
-  t.classList.add('show'); clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), action ? 5000 : 3000);
-}
-const sheetTimers = {};
-function openSheet(id) {
-  const s = $('#sheet-' + id); clearTimeout(sheetTimers[id]); s.hidden = false;
-  document.documentElement.classList.add('locked');
-  requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open')));
-}
-function closeSheet(id) {
-  const s = $('#sheet-' + id); s.classList.remove('open');
-  if (id === 'lesson') { openLessonId = null; lessonEditing = false; delArm = false; }
-  sheetTimers[id] = setTimeout(() => { s.hidden = true; if (!document.querySelector('.sheet.open')) document.documentElement.classList.remove('locked'); }, 460);
-}
-const isOpen = id => $('#sheet-' + id).classList.contains('open');
-function loadSample() {
-  const now = Date.now(), set = { id: newId(), kind: 'set', name: 'Beispiel: Französisch Grundwortschatz', lang: 'Französisch', created: now, photos: [] };
-  upsert([set, ...SAMPLE.map(([f, g], i) => ({ id: newId() + i, set: set.id, foreign: f, german: g, lang: 'Französisch', created: now + i, review: false, streak: 0, wrong: 0 }))]);
-  toast('Beispiel-Lektion mit 12 Vokabeln angelegt');
-}
-
-/* ---------- Ansichten ---------- */
 function render() {
-  renderLessons(); renderReview();
-  if (openLessonId) renderLesson();
-}
-function lessonRow(l) {
-  const ws = wordsIn(l.id), rv = ws.filter(w => w.review).length, s = l.set;
-  const photo = s && s.photos && s.photos[0];
-  const left = s ? daysLeft(s.created) : null;
-  const meta = [plural(ws.length, 'Wort', 'Wörter')];
-  if (s && s.created) meta.push(fmtShort(s.created));
-  if (s && s.photos && s.photos.length) meta.push(plural(s.photos.length, 'Foto', 'Fotos'));
-  return `<button type="button" class="row" data-open-lesson="${esc(l.id)}">
-    ${photo ? `<img class="thumb" src="${photoSrc(photo)}" alt="" loading="lazy">` : `<span class="ic lg" style="--c:${s ? lessonColor(s.id) : 'var(--sub)'}">${ICON.folder}</span>`}
-    <span class="rt"><b class="s">${esc(l.name)}</b><small>${esc(meta.join(' · '))}${left !== null && left <= 14 ? ` · <span class="tag warn">wird in ${plural(Math.max(left, 0), 'Tag', 'Tagen')} gelöscht</span>` : ''}</small></span>
-    ${rv ? `<span class="pill" title="Im Wiederholen-Ordner">${rv}</span>` : ''}${ICON.chev}</button>`;
-}
-function renderLessons() {
-  const ls = lessons(), ws = words(), q = $('#q').value.trim(), nq = norm(q);
-  $('#ls-sub').textContent = ls.length ? `${plural(ls.length, 'Lektion', 'Lektionen')} · ${plural(ws.length, 'Wort', 'Wörter')}` : '';
-  $('#q').hidden = !ws.length;
-  const body = $('#ls-body');
-  if (!items.length) {
-    body.innerHTML = ready
-      ? `<div class="empty">${ICON.folder}<b>Noch keine Lektionen</b><p>Lege auf „Start“ eine neue Lektion an. Jede Lektion bleibt 3 Monate gespeichert.</p><button type="button" class="link" data-sample>Beispiel-Lektion anlegen</button></div>`
-      : `<div class="empty"><div class="spin"></div><p>Lade deine Lektionen …</p></div>`;
-    return;
-  }
-  if (nq) {
-    const m = setMap();
-    const hitL = ls.filter(l => norm(l.name).includes(nq));
-    const hitW = ws.filter(w => norm(w.foreign).includes(nq) || norm(w.german).includes(nq)).slice(0, 60);
-    body.innerHTML = (hitL.length ? `<h2 class="gh">Lektionen</h2><div class="group big">${hitL.map(lessonRow).join('')}</div>` : '')
-      + (hitW.length ? `<h2 class="gh">Wörter</h2><div class="group plain">${hitW.map(w => { const lid = m.has(w.set) ? w.set : '_none'; return `<button type="button" class="row" data-open-lesson="${esc(lid)}"><span class="rt"><b>${esc(w.foreign)}</b><small>${esc(w.german)} · ${esc(lessonName(lid))}</small></span>${ICON.chev}</button>`; }).join('')}</div>` : '')
-      || `<div class="empty"><p>Nichts gefunden für „${esc(q)}“.</p></div>`;
-    return;
-  }
-  const rv = ws.filter(w => w.review).length;
-  const top = (rv ? `<button type="button" class="row" data-tab-go="review"><span class="ic" style="--c:var(--orange)">${ICON.repeat}</span><span class="rt"><b>Wiederholen-Ordner</b><small>${rv === 1 ? '1 Wort, das noch nicht sitzt' : rv + ' Wörter, die noch nicht sitzen'}</small></span>${ICON.chev}</button>` : '')
-    + (ls.length > 1 ? `<button type="button" class="row" data-open-lesson="all"><span class="ic" style="--c:var(--ink);color:var(--bg)">${ICON.shuffle}</span><span class="rt"><b>Alle Lektionen gemischt</b><small>${plural(ws.length, 'Wort', 'Wörter')} aus allen Lektionen</small></span>${ICON.chev}</button>` : '');
-  body.innerHTML = (top ? `<div class="group">${top}</div><h2 class="gh">Gespeichert</h2>` : '')
-    + `<div class="group big">${ls.map(lessonRow).join('')}</div>
-    <p class="note">Lektionen werden 3 Monate nach dem Hochladen automatisch gelöscht, mit ihren Wörtern und Fotos.</p>`;
-}
-function renderReview() {
-  const rv = words().filter(x => x.review), m = setMap();
-  $('#rv-sub').textContent = rv.length ? plural(rv.length, 'Wort', 'Wörter') : '';
-  if (!rv.length) {
-    $('#rv-body').innerHTML = `<div class="empty">${ICON.repeat}<b>Der Ordner ist leer</b><p>Wörter, die du bei einer Übung nicht wusstest, landen hier, damit du sie gezielt wiederholen kannst.</p></div>`;
-    return;
-  }
-  $('#rv-body').innerHTML = `<div class="trio">
-      <button type="button" class="btn tint" style="--c:var(--orange)" data-play="cards" data-src="review">${ICON.cards}Karteikarten</button>
-      <button type="button" class="btn tint" style="--c:var(--blue)" data-play="quiz" data-src="review">${ICON.quiz}Quiz</button>
-      <button type="button" class="btn tint" style="--c:var(--green)" data-play="write" data-src="review">${ICON.write}Schreiben</button>
-    </div>
-    <h2 class="gh">Im Ordner</h2>
-    <div class="group plain">${rv.sort((a, b) => (b.wrong || 0) - (a.wrong || 0)).map(x => `<div class="row"><span class="rt"><b>${esc(x.foreign)}</b><small>${esc(x.german)} · ${esc(lessonName(m.has(x.set) ? x.set : '_none'))}</small></span><span class="tag">${x.streak ? '1 von 2 richtig' : (x.wrong || 1) + '× falsch'}</span></div>`).join('')}</div>
-    <p class="note">Ein Wort verlässt den Ordner, wenn du es zweimal hintereinander richtig hast.</p>`;
-}
-function setTab(t) {
-  tab = t;
-  for (const v of ['home', 'lessons', 'review']) $('#v-' + v).hidden = v !== t;
-  $('#go-home').classList.toggle('on', t === 'home');
-  window.scrollTo(0, 0);
-}
-
-/* ---------- Lektion (Detail) ---------- */
-function openLesson(id) {
-  openLessonId = id; lessonEditing = false; delArm = false;
-  renderLesson(); $('#le-body').parentElement.parentElement.scrollTop = 0;
-  if (!isOpen('lesson')) openSheet('lesson');
-}
-function renderLesson() {
-  const id = openLessonId; if (!id) return;
-  const ae = document.activeElement;
-  if (ae && ae.id === 'le-name') return;
-  const set = setMap().get(id);
-  if (id !== 'all' && id !== '_none' && !set) { closeSheet('lesson'); return; }
-  const ws = wordsIn(id).sort((a, b) => (a.created || 0) - (b.created || 0));
-  if ((id === '_none' || id === 'all') && !ws.length) { closeSheet('lesson'); return; }
-  const name = id === 'all' ? 'Alle Lektionen' : lessonName(id);
-  const rv = ws.filter(w => w.review).length;
-  $('#le-title').textContent = name;
-  let meta = `<b>${plural(ws.length, 'Wort', 'Wörter')}</b>${rv ? ` · ${rv} im Wiederholen-Ordner` : ''}`;
-  if (set && set.created) meta += `<br>Hochgeladen am ${esc(fmtLong(set.created))}. Wird am ${esc(fmtLong(expiry(set.created)))} automatisch gelöscht.`;
-  if (id === '_none') meta += '<br>Diese Wörter gehören zu keiner Lektion. Gib ihnen unten einen Namen, dann wird eine Lektion daraus.';
-  let html = `<p class="meta">${meta}</p>
-    <div class="trio">
-      <button type="button" class="btn tint" style="--c:var(--orange)" data-play="cards" data-src="lesson">${ICON.cards}Karteikarten</button>
-      <button type="button" class="btn tint" style="--c:var(--blue)" data-play="quiz" data-src="lesson">${ICON.quiz}Quiz</button>
-      <button type="button" class="btn tint" style="--c:var(--green)" data-play="write" data-src="lesson">${ICON.write}Schreiben</button>
-    </div>`;
-  if (id !== 'all') {
-    html += `<h2 class="gh">Name</h2><div class="group"><div class="field"><input id="le-name" value="${set ? esc(set.name) : ''}" placeholder="${id === '_none' ? 'Namen eingeben' : 'Name der Lektion'}" autocomplete="off" aria-label="Name der Lektion" enterkeyhint="done"></div></div>`;
-  }
-  if (set && hasClaude()) {
-    const ph = set.photos || [];
-    html += `<h2 class="gh">Fotos</h2><div class="photos">${ph.map((p, i) => `<button type="button" class="ph" data-view="${esc(p)}" aria-label="Foto ${i + 1} ansehen"><img src="${photoSrc(p)}" alt="" loading="lazy"></button>`).join('')}
-      <button type="button" class="addph" data-lesson-photo>${ICON.cam}Fotos hinzufügen</button></div>`;
-  }
-  html += `<div class="ghrow"><h2 class="gh">Wörter</h2>${id !== 'all' ? `<button type="button" class="link" data-ledit>${lessonEditing ? 'Fertig' : 'Bearbeiten'}</button>` : ''}</div>
-    <div class="group plain">${ws.map(w => `<div class="row">${lessonEditing ? `<button type="button" class="del" data-del="${esc(w.id)}" aria-label="${esc(w.foreign)} löschen">${ICON.minus}</button>` : ''}<span class="rt"><b>${esc(w.foreign)}</b><small>${esc(w.german)}${id === 'all' ? ' · ' + esc(lessonName(setMap().has(w.set) ? w.set : '_none')) : ''}</small></span>${w.review ? '<span class="dot" title="Im Wiederholen-Ordner"></span>' : ''}</div>`).join('')}
-    ${set ? `<button type="button" class="row" data-lesson-add style="color:var(--blue);min-height:50px">${ICON.plus}<span>Vokabeln von Hand ergänzen</span></button>` : ''}</div>`;
-  if (id !== 'all') html += `<div class="group" style="margin-top:28px"><button type="button" class="row danger" data-ldel>${delArm ? `Wirklich löschen? ${plural(ws.length, 'Wort', 'Wörter')}${set && set.photos && set.photos.length ? ' und die Fotos' : ''} gehen verloren` : 'Lektion löschen'}</button></div>`;
-  $('#le-body').innerHTML = html;
-}
-function renameLesson(v) {
-  const id = openLessonId; v = v.trim();
-  if (!id || !v) return renderLesson();
-  const set = setMap().get(id);
-  if (set) { if (v !== set.name) { upsert([{ ...set, name: v }]); toast('Lektion umbenannt'); } return; }
-  if (id === '_none') {
-    const ws = wordsIn('_none');
-    const ns = { id: newId(), kind: 'set', name: v, lang: (ws[0] && ws[0].lang) || 'Fremdsprache', created: Date.now(), photos: [] };
-    openLessonId = ns.id;
-    upsert([ns, ...ws.map(w => ({ ...w, set: ns.id }))]);
-    toast(`Lektion „${v}“ angelegt`);
-  }
-}
-function deleteLesson() {
-  const id = openLessonId, set = setMap().get(id), ws = wordsIn(id);
-  const backup = [set, ...ws].filter(Boolean);
-  closeSheet('lesson');
-  removeIds(backup.map(x => x.id));
-  toast(`„${set ? set.name : 'Ohne Lektion'}“ gelöscht`, 'Rückgängig', () => upsert(backup));
-}
-
-/* ---------- Neue Lektion: Name, Fotos, Texterkennung ---------- */
-let cap = null;
-function resetCap() {
-  if (cap) cap.photos.forEach(p => URL.revokeObjectURL(p.url));
-  cap = { photos: [], pairs: [], lang: '', name: '', lessonId: null, stage: 'photos', error: '', manual: false, uploadP: null, saving: false };
-}
-resetCap();
-function shrink(file) {
-  return new Promise((res, rej) => {
-    const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      c.toBlob(b => b ? res(b) : rej(new Error('Bild')), 'image/jpeg', 0.85);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Bild')); };
-    img.src = url;
-  });
-}
-async function uploadAll(blobs) {
-  try {
-    const a = window.claude && window.claude.use ? await window.claude.use('assets') : null;
-    if (!a) return [];
-    const r = await Promise.allSettled(blobs.map(b => a.upload(b)));
-    return r.filter(x => x.status === 'fulfilled' && x.value && x.value.id).map(x => x.value.id);
-  } catch (e) { return []; }
-}
-function parseJSON(t) { const m = String(t || '').match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; }
-const PROMPT = `Du liest Fotos von Vokabellisten (Schulbuch, Vokabelheft, Arbeitsblatt). Finde alle Vokabeln in der Fremdsprache und ihre deutsche Bedeutung.
-Regeln:
-- Übernimm die fremdsprachigen Wörter genau so, wie sie auf dem Foto stehen, mit Artikel (z. B. "la maison") und allen Akzenten.
-- Steht die deutsche Spalte links, ordne trotzdem richtig zu: "foreign" ist immer die Fremdsprache, "german" immer Deutsch.
-- Steht keine deutsche Übersetzung dabei, übersetze selbst und setze "ergaenzt": true.
-- Lass Seitenzahlen, Überschriften, Beispielsätze und Lautschrift weg.
-- Hat ein Wort mehrere deutsche Bedeutungen, trenne sie mit ", ".
-- "language" ist der Name der Fremdsprache auf Deutsch, z. B. "Französisch", "Englisch", "Spanisch", "Italienisch", "Latein".
-Antworte nur mit JSON in genau dieser Form:
-{"language":"Französisch","pairs":[{"foreign":"la maison","german":"das Haus","ergaenzt":false}]}`;
-const capName = () => cap.lessonId ? lessonName(cap.lessonId) : cap.name.trim();
-async function analyze() {
-  if (!capName() || !cap.photos.length) return updateCap();
-  cap.stage = 'busy'; cap.error = ''; renderCap();
-  try {
-    const s = window.claude && window.claude.use ? await window.claude.use('sample') : null;
-    if (!s) throw { code: 'unavailable' };
-    let max = 8;
-    if (typeof s.limits === 'function') {
-      const l = await s.limits().catch(() => null);
-      if (l && !l.images) throw { code: 'unavailable' };
-      if (l && typeof l.images === 'number') max = l.images;
-    }
-    const blobs = await Promise.all(cap.photos.slice(0, max).map(p => shrink(p.file)));
-    if (!cap.uploadP) cap.uploadP = uploadAll(blobs);
-    let out;
-    if (typeof s.json === 'function') out = await s.json(PROMPT, { images: blobs, modelTier: 'default' });
-    else out = parseJSON((await s(PROMPT, { images: blobs, modelTier: 'default' })).text);
-    if (typeof out === 'string') out = parseJSON(out);
-    const pairs = ((out && out.pairs) || []).filter(p => p && p.foreign && p.german)
-      .map(p => ({ foreign: String(p.foreign).trim(), german: String(p.german).trim(), ai: !!p.ergaenzt }));
-    if (!pairs.length) { cap.stage = 'photos'; cap.uploadP = null; cap.error = 'Auf den Fotos wurden keine Vokabeln gefunden. Fotografiere die Seite möglichst gerade, scharf und hell.'; }
-    else {
-      cap.pairs = pairs; cap.stage = 'review';
-      const preset = cap.lessonId && setMap().get(cap.lessonId);
-      cap.lang = (preset && preset.lang) || String((out && out.language) || '').trim() || 'Fremdsprache';
-    }
-  } catch (e) {
-    cap.stage = 'photos'; cap.uploadP = null;
-    const c = e && e.code;
-    cap.error = c === 'not_granted' ? 'Der Zugriff auf Claude wurde nicht erlaubt. Du kannst die Vokabeln auch von Hand eintragen.'
-      : c === 'rate_limited' ? 'Gerade sind es zu viele Anfragen. Versuche es in einer Minute nochmal.'
-      : c === 'unavailable' ? 'Die Texterkennung funktioniert nur, wenn die App über claude.ai geöffnet ist. Du kannst die Vokabeln auch von Hand eintragen.'
-      : 'Die Fotos konnten nicht gelesen werden. Versuche es nochmal.';
-  }
-  renderCap();
-}
-function nameBlock() {
-  if (cap.lessonId) return `<div class="group"><div class="field"><label>Lektion</label><span class="fixed">${esc(capName())}</span></div></div>`;
-  return `<h2 class="gh">Lektion</h2><input class="tf" id="cap-name" value="${esc(cap.name)}" placeholder="Name der Lektion" aria-label="Name der Lektion" autocomplete="off" enterkeyhint="done">
-    <p class="note" id="cap-merge"></p>`;
-}
-function renderCap() {
-  const body = $('#cap-body');
-  $('#cap-title').textContent = cap.lessonId ? (cap.manual ? 'Vokabeln ergänzen' : 'Fotos hinzufügen') : cap.stage === 'review' && !cap.manual ? 'Prüfen & speichern' : 'Neue Lektion';
-  if (cap.stage === 'busy') {
-    body.innerHTML = `<div class="busy"><div class="spin"></div><b style="color:var(--ink)">Claude liest ${plural(cap.photos.length, 'Foto', 'Fotos')} …</b><span>„${esc(capName())}“ · Das dauert meist 10 bis 30 Sekunden.</span></div>`;
-    return;
-  }
-  if (cap.stage === 'name') {
-    body.innerHTML = `<h3 class="ask">Wie heißt die Lektion?</h3>
-      <input class="tf" id="cap-name" value="${esc(cap.name)}" placeholder="Name der Lektion" aria-label="Name der Lektion" autocomplete="off" enterkeyhint="next">
-      <p class="note" id="cap-merge"></p>
-      <button type="button" class="btn primary wide mt" data-to-photos>${hasClaude() ? 'Weiter zu den Fotos' : 'Weiter'}</button>
-      ${hasClaude() ? '<button type="button" class="link wide" data-manual style="margin-top:4px">Lieber von Hand eintragen</button>' : ''}`;
-    updateCap();
-    return;
-  }
-  if (cap.stage === 'photos') {
-    body.innerHTML = `${nameBlock()}
-      <h2 class="gh">Fotos</h2>
-      <div class="photos">${cap.photos.map((p, i) => `<div class="ph"><img src="${p.url}" alt="Foto ${i + 1}"><button type="button" class="x" data-rmph="${i}" aria-label="Foto entfernen">${ICON.x}</button></div>`).join('')}
-        <button type="button" class="addph" data-addph>${ICON.cam}${cap.photos.length ? 'Weiteres Foto' : 'Foto aufnehmen'}</button></div>
-      ${cap.error ? `<div class="err">${esc(cap.error)}</div>` : ''}
-      <p class="note" style="margin-inline:4px">Tipp: Eine Seite pro Foto, gerade von oben, ohne Schatten.</p>
-      <div class="foot"><button type="button" class="btn primary wide" data-analyze>Vokabeln erkennen</button>
-      <p class="hint" id="cap-hint"></p>
-      ${cap.lessonId ? '' : '<button type="button" class="link wide" data-manual>Lieber von Hand eintragen</button>'}</div>`;
-    updateCap();
-    return;
-  }
-  const anyAi = cap.pairs.some(p => p.ai);
-  body.innerHTML = `${nameBlock()}
-    <div class="group mt"><div class="field"><label for="cap-lang">Sprache</label><input id="cap-lang" value="${esc(cap.lang)}" autocomplete="off" placeholder="z. B. Französisch"></div></div>
-    <h2 class="gh">${cap.manual ? 'Vokabeln' : plural(cap.pairs.length, 'Vokabel erkannt', 'Vokabeln erkannt')}</h2>
-    <div class="group">${cap.pairs.map((p, i) => `<div class="pair"><div class="two">
-        <input id="pf-${i}" data-pi="${i}" data-pf="foreign" value="${esc(p.foreign)}" placeholder="Fremdsprache" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Fremdsprachiges Wort">
-        <input id="pg-${i}" data-pi="${i}" data-pf="german" value="${esc(p.german)}" placeholder="Deutsch" autocomplete="off" aria-label="Deutsche Bedeutung">
-        ${p.ai ? '<span class="ai">Übersetzung von Claude ergänzt</span>' : ''}
-      </div><button type="button" class="del" data-rmpair="${i}" aria-label="Zeile entfernen">${ICON.minus}</button></div>`).join('')}
-      <button type="button" class="row" data-addpair style="color:var(--blue);min-height:50px">${ICON.plus}<span>Weitere Vokabel</span></button></div>
-    <p class="note">${cap.manual ? 'Leere Zeilen werden nicht gespeichert.' : 'Prüfe kurz, ob alles richtig gelesen wurde. Du kannst jedes Feld antippen und ändern.'}${anyAi ? ' Violett markierte Übersetzungen standen nicht auf dem Foto.' : ''}</p>
-    <div class="foot"><button type="button" class="btn primary wide" id="cap-save" data-save></button><p class="hint" id="cap-hint"></p></div>`;
-  updateCap();
-}
-function updateCap() {
-  const named = !!capName();
-  const f = $('#cap-name-f'); if (f) f.classList.toggle('req', !named);
-  const mg = $('#cap-merge');
-  if (mg) { const ex = !cap.lessonId && named && findSet(cap.name); mg.textContent = ex ? `Diese Lektion gibt es schon. Die neuen Vokabeln kommen zu „${ex.name}“ dazu.` : ''; mg.hidden = !ex; }
-  const h = $('#cap-hint');
-  if (cap.stage === 'name') { const w = $('[data-to-photos]'); if (w) w.disabled = !named; return; }
-  if (cap.stage === 'photos') {
-    const a = $('[data-analyze]'); if (a) a.disabled = !named || !cap.photos.length;
-    if (h) h.textContent = !named ? 'Gib der Lektion zuerst einen Namen.' : !cap.photos.length ? 'Füge mindestens ein Foto hinzu.' : '';
-  } else if (cap.stage === 'review') {
-    const n = cap.pairs.filter(p => p.foreign.trim() && p.german.trim()).length, b = $('#cap-save');
-    if (b) { b.disabled = !n || !named || cap.saving; b.textContent = cap.saving ? 'Speichere …' : plural(n, 'Vokabel', 'Vokabeln') + ' speichern'; }
-    if (h) h.textContent = !named ? 'Gib der Lektion zuerst einen Namen.' : '';
-  }
-}
-async function saveCap() {
-  const name = capName(); if (!name || cap.saving) return;
-  cap.saving = true; updateCap();
-  let photoIds = [];
-  if (cap.uploadP) photoIds = await Promise.race([cap.uploadP, new Promise(r => setTimeout(() => r([]), 20000))]);
-  const now = Date.now();
-  let set = cap.lessonId ? setMap().get(cap.lessonId) : findSet(name);
-  const lang = (cap.lang || '').trim() || (set && set.lang) || 'Fremdsprache';
-  if (!set) set = { id: newId(), kind: 'set', name, lang, created: now, photos: [] };
-  set = { ...set, photos: [...(set.photos || []), ...photoIds], updated: now };
-  const have = new Set(words().filter(w => w.set === set.id).map(w => norm(w.foreign)));
-  let dup = 0; const add = [];
-  cap.pairs.forEach((p, i) => {
-    const f = p.foreign.trim(), g = p.german.trim();
-    if (!f || !g) return;
-    if (have.has(norm(f))) { dup++; return; }
-    have.add(norm(f));
-    add.push({ id: newId() + i, set: set.id, foreign: f, german: g, lang, created: now + i, review: false, streak: 0, wrong: 0 });
-  });
-  upsert([set, ...add]);
-  const fromLesson = !!cap.lessonId;
-  closeSheet('cap'); setTimeout(resetCap, 470);
-  if (!fromLesson) { setTab('lessons'); openLesson(set.id); }
-  toast(`${plural(add.length, 'Vokabel', 'Vokabeln')} in „${set.name}“ gespeichert${dup ? `, ${dup} gab es schon` : ''}`);
-}
-function startNew() {
-  resetCap(); cap.stage = 'name';
-  openSheet('cap'); renderCap();
-  const n = $('#cap-name'); if (n) n.focus({ preventScroll: true });
-}
-/* Name steht: Fotoschritt zeigen und sofort Kamera bzw. Fotomediathek öffnen (muss direkt im Tipp passieren) */
-const hasClaude = () => !!(window.claude && window.claude.use);
-function toPhotos() {
-  if (!capName()) return updateCap();
-  if (!hasClaude()) { /* ohne claude.ai keine Fotoerkennung: gleich zum Eintragen */
-    cap.manual = true; cap.stage = 'review'; cap.lang = (sets()[0] && sets()[0].lang) || 'Französisch';
-    cap.pairs = [0, 1, 2].map(() => ({ foreign: '', german: '' })); return renderCap();
-  }
-  cap.stage = 'photos'; renderCap();
-  file.click();
-}
-function startManual(lessonId) {
-  resetCap(); cap.manual = true; cap.stage = 'review'; cap.lessonId = lessonId || null;
-  const s = lessonId && setMap().get(lessonId);
-  cap.lang = (s && s.lang) || (sets()[0] && sets()[0].lang) || 'Französisch';
-  cap.pairs = [0, 1, 2].map(() => ({ foreign: '', german: '' }));
-  renderCap(); openSheet('cap');
-}
-
-/* ---------- Übungen ---------- */
-let play = null, token = 0;
-function startPlay(mode, ids, label) {
-  const list = items.filter(x => ids.includes(x.id));
-  if (!list.length) { toast('In dieser Auswahl sind noch keine Vokabeln.'); return; }
-  const dir = play && play.mode === mode ? play.dir : (mode === 'cards' ? 'f2d' : mode === 'quiz' ? 'mix' : 'd2f');
-  play = { mode, label, ids, dir, queue: shuffle(list).slice(0, mode === 'cards' ? 20 : 10).map(x => x.id), i: 0, right: 0, wrongIds: [], qi: -1 };
-  token++;
-  if (!isOpen('play')) openSheet('play');
-  renderPlay();
-}
-function startFrom(mode, src) {
-  if (src === 'review') return startPlay(mode, words().filter(w => w.review).map(w => w.id), 'Wiederholen');
-  const id = openLessonId || 'all';
-  startPlay(mode, wordsIn(id).map(w => w.id), id === 'all' ? 'Alle Lektionen' : lessonName(id));
-}
-const cur = () => items.find(x => x.id === play.queue[play.i]);
-function commit() {
-  const P = play; if (!P || !P.pending) return;
-  const { id, ok } = P.pending; P.pending = null;
-  grade(id, ok); if (ok) P.right++; else P.wrongIds.push(id);
-}
-function next() { commit(); play.i++; token++; renderPlay(); }
-function setupQuestion(it) {
-  const P = play; P.qi = P.i; P.answered = false; P.pending = null; P.flipped = false;
-  P.q = P.mode === 'write' ? 'd2f' : P.dir === 'mix' ? (Math.random() < 0.5 ? 'f2d' : 'd2f') : P.dir;
-  if (P.mode === 'quiz') {
-    const key = P.q === 'f2d' ? 'german' : 'foreign', ans = it[key];
-    const same = words().filter(x => x.id !== it.id && (x.lang || '') === (it.lang || ''));
-    const cands = [...shuffle(same.filter(x => x.set === it.set)), ...shuffle(same.filter(x => x.set !== it.set))];
-    const seen = new Set([norm(ans)]), others = [];
-    for (const x of cands) { const v = x[key]; if (seen.has(norm(v))) continue; seen.add(norm(v)); others.push(v); if (others.length === 3) break; }
-    P.opts = shuffle([ans, ...others]); P.ans = ans;
-  }
-}
-function renderPlay() {
-  const P = play, total = P.queue.length;
-  $('#pl-title').textContent = `${MODES[P.mode]} · ${P.label}`;
-  $('#pl-count').textContent = P.i < total ? `${P.i + 1} / ${total}` : '';
-  $('#pl-bar').style.width = (Math.min(P.i, total) / total * 100) + '%';
-  const seg = $('#pl-seg'); seg.hidden = P.mode === 'write' || P.i >= total;
-  seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.dir === P.dir));
-  const body = $('#pl-body');
-  if (P.i >= total) return renderResult(body);
-  const it = cur();
-  if (!it) { P.queue.splice(P.i, 1); return renderPlay(); }
-  if (P.qi !== P.i) setupQuestion(it);
-  const lang = it.lang || 'Fremdsprache';
-  const front = P.q === 'f2d' ? [lang, it.foreign] : ['Deutsch', it.german];
-  const back = P.q === 'f2d' ? ['Deutsch', it.german] : [lang, it.foreign];
-  if (P.mode === 'cards') {
-    body.innerHTML = `<div class="flip${P.flipped ? ' on' : ''}" id="flip" tabindex="0" role="button" aria-label="Karte umdrehen">
-        <div class="flip-in"><div class="face front"><span class="lg">${esc(front[0])}</span><b>${esc(front[1])}</b><small>Tippen zum Umdrehen</small></div>
-        <div class="face back-face"><span class="lg">${esc(back[0])}</span><b>${esc(back[1])}</b></div></div></div>
-      <div class="pair-btns"><button type="button" class="btn tint" style="--c:var(--red)" data-card="0"${P.flipped ? '' : ' disabled'}>Nicht gewusst</button>
-        <button type="button" class="btn tint" style="--c:var(--green)" data-card="1"${P.flipped ? '' : ' disabled'}>Gewusst</button></div>
-      <p class="note" style="text-align:center">Erst umdrehen, dann ehrlich einschätzen.</p>`;
-  } else if (P.mode === 'quiz') {
-    body.innerHTML = `<div class="prompt"><span class="lg">${esc(front[0])}</span><b>${esc(front[1])}</b></div>
-      <div class="opts">${P.opts.map((o, i) => `<button type="button" class="opt" data-opt="${i}">${esc(o)}</button>`).join('')}</div>
-      <div id="q-next"></div>`;
+  $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  const eb = $('#err-btn'); eb.setAttribute('aria-pressed', deck === 'err'); eb.textContent = `Fehler-Ordner ${errors.size}`;
+  const other = L.lang;
+  $('#dir-t').textContent = dir === 'd2f' ? `Deutsch → ${other}` : `${other} → Deutsch`;
+  const total = order.length;
+  $('#m-pos').textContent = total ? `Karte ${Math.min(pos + 1, total)} / ${total}` : 'Keine Karten';
+  $('#m-ok').textContent = `✓ ${ok}`;
+  $('#m-bar').style.width = total ? (pos / total * 100) + '%' : '0';
+  flipped = false; answered = false;
+  const st = $('#stage');
+  if (!total) { st.innerHTML = `<div class="empty"><b>Der Fehler-Ordner ist leer</b><p>Wörter, die du nicht wusstest, landen hier.</p></div>`; return; }
+  if (pos >= total) { st.innerHTML = `<div class="done"><div class="big">${ok} / ${total}</div><p>${errors.size ? errors.size + ' Wörter im Fehler-Ordner' : 'Alles gewusst'}</p></div><button class="btn yes block" data-again>Nochmal</button>`; return; }
+  const c = q(order[pos]);
+  if (mode === 'cards') {
+    st.innerHTML = `<div class="card enter" id="card" role="button" tabindex="0" aria-label="Karte umdrehen"><small id="c-l">${c.from}</small><span class="w" id="c-w">${esc(c.front)}</span><span class="hint" id="c-h">Antippen zum Umdrehen</span></div>
+      <div id="acts"><div class="duo"><button class="btn no" data-ans="0">${cross}Nicht gewusst</button><button class="btn yes" data-ans="1">${tick}Gewusst</button></div></div>`;
+  } else if (mode === 'quiz') {
+    const pool = shuffle(L.words.map((w, i) => i).filter(i => i !== order[pos])).slice(0, 3).map(i => q(i).back);
+    const opts = shuffle([c.back, ...pool]);
+    st.innerHTML = `<div class="card enter small"><small>${c.from}</small><span class="w">${esc(c.front)}</span></div>
+      <div class="opts">${opts.map(o => `<button class="opt" data-opt="${esc(o)}">${esc(o)}<span class="st"></span></button>`).join('')}</div>`;
   } else {
-    const acc = ACCENTS[lang.toLowerCase()];
-    body.innerHTML = `<div class="prompt"><span class="lg">Deutsch</span><b>${esc(it.german)}</b></div>
-      <form id="wform" autocomplete="off"><input class="answer" id="answer" placeholder="Auf ${esc(lang)} schreiben" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Deine Antwort auf ${esc(lang)}">
-      ${acc ? `<div class="keys">${acc.split(' ').map(k => `<button type="button" data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}
-      <div id="w-fb"></div>
-      <button type="submit" class="btn primary wide mt" id="w-go">Prüfen</button></form>`;
-    setTimeout(() => { const a = $('#answer'); if (a && matchMedia('(pointer:fine)').matches) a.focus(); }, 60);
+    st.innerHTML = `<div class="card enter small"><small>${c.from}</small><span class="w">${esc(c.front)}</span></div>
+      <label><span class="vh">Antwort auf ${c.backLang}</span><input class="field" id="w-in" placeholder="Auf ${c.backLang}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      ${c.backLang !== 'Deutsch' && ACCENTS[L.lang.toLowerCase()] ? `<div class="keys">${ACCENTS[L.lang.toLowerCase()].split(' ').map(k => `<button data-key="${k}" aria-label="${k} einfügen">${k}</button>`).join('')}</div>` : ''}
+      <div id="w-fb"></div><button class="btn yes block" id="w-go">Prüfen</button>`;
   }
 }
-function answerQuiz(i) {
-  const P = play; if (P.answered) return; P.answered = true;
-  const ok = norm(P.opts[i]) === norm(P.ans);
-  document.querySelectorAll('.opt').forEach((b, j) => {
-    if (norm(P.opts[j]) === norm(P.ans)) b.classList.add('ok');
-    else if (j === i) b.classList.add('no'); else b.classList.add('dim');
-  });
-  P.pending = { id: cur().id, ok };
-  if (navigator.vibrate) try { navigator.vibrate(ok ? 12 : [20, 40, 20]); } catch (e) {}
-  if (ok) { const t = token; setTimeout(() => { if (play === P && t === token) next(); }, 750); }
-  else $('#q-next').innerHTML = `<button type="button" class="btn primary wide mt" data-next>Weiter</button>`;
+let busy = false;
+function result(right) {
+  if (busy) return;
+  const idx = order[pos];
+  if (right) { ok++; errors.delete(idx); } else errors.add(idx);
+  saveErrors();
+  const card = mode === 'cards' && $('#card');
+  if (right) { const m = $('#m-ok'); m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); }
+  if (!card || matchMedia('(prefers-reduced-motion: reduce)').matches) { pos++; return render(); }
+  /* Karte fliegt weg: Gewusst nach rechts, Nicht gewusst nach links; dann gleitet die nächste herein */
+  busy = true; card.classList.add(right ? 'out-r' : 'out-l');
+  $('#acts').classList.add('fade');
+  setTimeout(() => { busy = false; pos++; render(); }, 210);
 }
-function answerWrite() {
-  const P = play, it = cur(), inp = $('#answer');
-  if (P.answered) return next();
-  const v = inp.value; if (!v.trim()) { inp.focus(); return; }
-  P.answered = true;
-  const r = check(v, it.foreign);
-  const ok = r === 'ok' || r === 'accent';
-  P.pending = { id: it.id, ok };
-  inp.readOnly = true; inp.classList.add(ok ? 'ok' : r === 'article' ? 'near' : 'no');
-  const msg = {
-    ok: ['ok', 'Richtig!', ''],
-    accent: ['ok', 'Richtig, achte auf die Akzente:', it.foreign],
-    article: ['near', 'Fast. Mit Artikel heißt es:', it.foreign],
-    no: ['no', 'Richtig wäre:', it.foreign]
-  }[r];
-  $('#w-fb').innerHTML = `<div class="fb ${msg[0]}"><span><b>${msg[1]}</b> ${esc(msg[2])}</span>${ok ? '' : `<button type="button" class="link" data-override>Ich hatte es richtig</button>`}</div>`;
-  $('#w-go').textContent = 'Weiter';
-  if (navigator.vibrate) try { navigator.vibrate(ok ? 12 : [20, 40, 20]); } catch (e) {}
-}
-function renderResult(body) {
-  const P = play, total = P.queue.length, pct = total ? Math.round(P.right / total * 100) : 0;
-  const C = 2 * Math.PI * 62;
-  const title = pct >= 90 ? 'Stark!' : pct >= 60 ? 'Gut gemacht' : 'Dranbleiben';
-  const wrong = [...new Set(P.wrongIds)].map(id => items.find(x => x.id === id)).filter(Boolean);
-  body.innerHTML = `<div class="result">
-      <svg class="ring" viewBox="0 0 150 150" role="img" aria-label="${pct} Prozent richtig"><circle class="tr" cx="75" cy="75" r="62"/><circle class="pr" id="ringp" cx="75" cy="75" r="62" stroke-dasharray="${C}" stroke-dashoffset="${C}"/><text x="75" y="87" text-anchor="middle">${pct}%</text></svg>
-      <h3>${title}</h3><p>${P.right} von ${total} richtig</p></div>
-    ${wrong.length ? `<h2 class="gh">Neu im Wiederholen-Ordner</h2><div class="group plain">${wrong.map(x => `<div class="row"><span class="rt"><b>${esc(x.foreign)}</b><small>${esc(x.german)}</small></span></div>`).join('')}</div>` : ''}
-    <div class="stackbtns">
-      ${wrong.length ? `<button type="button" class="btn primary" data-again="wrong">Fehler gleich nochmal üben</button>` : ''}
-      <button type="button" class="btn ${wrong.length ? 'tint' : 'primary'}" style="--c:var(--blue)" data-again="all">Neue Runde</button>
-      <button type="button" class="btn tint" style="--c:var(--blue)" data-close="play">Fertig</button></div>`;
-  requestAnimationFrame(() => requestAnimationFrame(() => { const r = $('#ringp'); if (r) r.style.strokeDashoffset = C * (1 - pct / 100); }));
-  render();
+function flip() {
+  const c = q(order[pos]), card = $('#card'); if (!card) return;
+  flipped = !flipped; card.classList.add('flip');
+  setTimeout(() => {
+    $('#c-l').textContent = flipped ? c.backLang : c.from; $('#c-w').textContent = flipped ? c.back : c.front;
+    $('#c-h').textContent = flipped ? 'Wusstest du es?' : 'Antippen zum Umdrehen'; card.classList.remove('flip');
+  }, 120);
 }
 
-/* ---------- Ereignisse ---------- */
-const file = $('#file');
-$('#choose-new').addEventListener('click', startNew);
-$('#choose-old').addEventListener('click', () => setTab('lessons'));
-file.addEventListener('change', () => {
-  const fs = [...file.files].filter(f => f.type.startsWith('image/') || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));
-  file.value = '';
-  if (!fs.length) return;
-  fs.forEach(f => cap.photos.push({ file: f, url: URL.createObjectURL(f) }));
-  cap.error = ''; cap.stage = 'photos'; cap.manual = false; cap.uploadP = null; renderCap();
-  if (!isOpen('cap')) openSheet('cap');
-});
-$('#add').addEventListener('click', () => startManual(null));
-$('#q').addEventListener('input', renderLessons);
-$('#pl-seg').addEventListener('click', e => {
-  const b = e.target.closest('[data-dir]'); if (!b || !play) return;
-  play.dir = b.dataset.dir;
-  if (play.answered || play.i >= play.queue.length) { $('#pl-seg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
-  play.qi = -1; renderPlay();
-});
-$('#viewer').addEventListener('click', () => { $('#viewer').hidden = true; $('#viewer-img').removeAttribute('src'); });
 document.addEventListener('click', e => {
-  const t = e.target.closest('button,#flip'); if (!t) return;
+  const t = e.target.closest('button,#card'); if (!t) return;
   const d = t.dataset;
-  if (d.close === 'cap') { closeSheet('cap'); setTimeout(resetCap, 470); return; }
-  if (d.close === 'play') { commit(); closeSheet('play'); render(); return; }
-  if (d.close === 'lesson') return closeSheet('lesson');
-  if (d.tabGo) return setTab(d.tabGo);
-  if (d.sample !== undefined) return loadSample();
-  if (d.openLesson) return openLesson(d.openLesson);
-  if (d.play) return startFrom(d.play, d.src);
-  if (d.view) { $('#viewer-img').src = photoSrc(d.view); $('#viewer').hidden = false; return; }
-  if (d.lessonPhoto !== undefined) { resetCap(); cap.lessonId = openLessonId; return file.click(); }
-  if (d.lessonAdd !== undefined) return startManual(openLessonId);
-  if (d.ledit !== undefined) { lessonEditing = !lessonEditing; return renderLesson(); }
-  if (d.ldel !== undefined) { if (!delArm) { delArm = true; return renderLesson(); } return deleteLesson(); }
-  if (d.del) { const w = items.find(x => x.id === d.del); if (!w) return; removeIds([w.id]); return toast(`„${w.foreign}“ gelöscht`, 'Rückgängig', () => upsert([w])); }
-  if (d.addph !== undefined) return file.click();
-  if (d.rmph !== undefined) { const p = cap.photos.splice(+d.rmph, 1)[0]; if (p) URL.revokeObjectURL(p.url); cap.uploadP = null; return renderCap(); }
-  if (d.analyze !== undefined) return analyze();
-  if (d.toPhotos !== undefined) return toPhotos();
-  if (d.manual !== undefined) { cap.manual = true; cap.stage = 'review'; cap.lang = cap.lang || (sets()[0] && sets()[0].lang) || 'Französisch'; cap.pairs = [0, 1, 2].map(() => ({ foreign: '', german: '' })); return renderCap(); }
-  if (d.rmpair !== undefined) { cap.pairs.splice(+d.rmpair, 1); return renderCap(); }
-  if (d.addpair !== undefined) { cap.pairs.push({ foreign: '', german: '' }); renderCap(); const el = $('#pf-' + (cap.pairs.length - 1)); if (el) el.focus(); return; }
-  if (d.save !== undefined) return saveCap();
-  if (t.id === 'flip') { play.flipped = !play.flipped; t.classList.toggle('on', play.flipped); document.querySelectorAll('[data-card]').forEach(b => b.disabled = !play.flipped); return; }
-  if (d.card !== undefined) { play.pending = { id: cur().id, ok: d.card === '1' }; return next(); }
-  if (d.opt !== undefined) return answerQuiz(+d.opt);
-  if (d.next !== undefined) return next();
-  if (d.override !== undefined) { play.pending.ok = true; const fb = t.closest('.fb'); fb.className = 'fb ok'; fb.innerHTML = '<span><b>Zählt als richtig.</b></span>'; $('#answer').className = 'answer ok'; return; }
-  if (d.key) { const a = $('#answer'); if (!a || a.readOnly) return; const s = a.selectionStart ?? a.value.length, en = a.selectionEnd ?? s; a.value = a.value.slice(0, s) + d.key + a.value.slice(en); a.setSelectionRange(s + d.key.length, s + d.key.length); a.focus(); return; }
-  if (d.again) { const P = play; return startPlay(P.mode, d.again === 'wrong' ? [...new Set(P.wrongIds)] : P.ids, P.label); }
-});
-document.addEventListener('pointerdown', e => { if (e.target.closest('[data-key]')) e.preventDefault(); });
-document.addEventListener('submit', e => { if (e.target.id === 'wform') { e.preventDefault(); answerWrite(); } });
-document.addEventListener('input', e => {
-  const t = e.target;
-  if (t.id === 'cap-name') { cap.name = t.value; return updateCap(); }
-  if (t.id === 'cap-lang') { cap.lang = t.value; return; }
-  if (t.dataset.pi !== undefined) { cap.pairs[+t.dataset.pi][t.dataset.pf] = t.value; updateCap(); }
+  if (d.lesson) return open(d.lesson);
+  if (d.back !== undefined) return $('#dash').classList.add('r');
+  if (d.mode) { mode = d.mode; return start(); }
+  if (t.id === 'dir-btn') { dir = dir === 'd2f' ? 'f2d' : 'd2f'; return render(); }
+  if (t.id === 'err-btn') { deck = deck === 'err' ? 'all' : 'err'; return start(); }
+  if (t.id === 'card') return flip();
+  if (d.ans !== undefined) return result(d.ans === '1');
+  if (d.again !== undefined) return start();
+  if (d.opt !== undefined) {
+    if (answered) return;
+    answered = true; const c = q(order[pos]), right = d.opt === c.back;
+    $$('.opt').forEach(b => {
+      if (b.dataset.opt === c.back) { b.classList.add('ok'); b.querySelector('.st').innerHTML = tick + 'Richtig'; }
+      else if (b === t) { b.classList.add('bad'); b.querySelector('.st').innerHTML = cross + 'Falsch'; }
+    });
+    setTimeout(() => result(right), right ? 700 : 1400); return;
+  }
+  if (d.key) { const a = $('#w-in'); a.value += d.key; a.focus(); return; }
+  if (t.id === 'w-go') {
+    const c = q(order[pos]), a = $('#w-in');
+    if (answered) return result(t.dataset.right === '1');
+    if (!a.value.trim()) return a.focus();
+    answered = true; const right = same(a.value, c.back); t.dataset.right = right ? '1' : '0';
+    a.classList.add(right ? 'ok' : 'bad'); a.readOnly = true;
+    const k = $('#stage .keys'); if (k) k.hidden = true;   /* nach dem Prüfen braucht es keine Akzente mehr: Platz für die Lösung */
+    $('#w-fb').innerHTML = right ? '<span class="vh" role="status">Richtig</span>'
+      : `<div class="wrong" role="status"><span>${cross}Falsch – richtig wäre:</span><b>${esc(c.back)}</b></div>`;
+    t.textContent = 'Weiter'; return;
+  }
 });
 document.addEventListener('keydown', e => {
-  if (e.target.id === 'le-name' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); return; }
-  if (e.target.id === 'cap-name' && e.key === 'Enter') { e.preventDefault(); if (cap.stage === 'name') { e.target.blur(); toPhotos(); } else e.target.blur(); return; }
-  if (!play || !isOpen('play')) return;
-  if (play.mode === 'cards' && play.i < play.queue.length && !e.target.closest('input')) {
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#flip').click(); }
-    else if (play.flipped && e.key === 'ArrowLeft') { play.pending = { id: cur().id, ok: false }; next(); }
-    else if (play.flipped && e.key === 'ArrowRight') { play.pending = { id: cur().id, ok: true }; next(); }
-  }
-  if (play.mode === 'quiz' && /^[1-4]$/.test(e.key) && !play.answered) answerQuiz(+e.key - 1);
-  if (play.mode === 'quiz' && e.key === 'Enter' && play.answered) next();
+  if (e.target.id === 'card' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); flip(); }
+  if (e.target.id === 'w-in' && e.key === 'Enter') { e.preventDefault(); $('#w-go').click(); }
+  if (e.key === 'Escape') $('#dash').classList.add('r');
 });
-document.addEventListener('focusout', e => { if (e.target.id === 'le-name') { const v = e.target.value; setTimeout(() => renameLesson(v), 0); } });
-
-/* Datum läuft mit: jede Minute und beim Zurückkehren in die App; bei neuem Tag wird auch aufgeräumt */
-let dayKey = '';
-function tick() {
-  const d = new Date(), k = d.toDateString();
-  $('#today').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-  if (dayKey && k !== dayKey) { purged = false; purge(); render(); }
-  dayKey = k;
-}
-tick();
-setInterval(tick, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-
-
-render();
-connect();
-/* Offline-Fähigkeit als iPhone-App (auf claude.ai nicht verfügbar, dort wird das still übersprungen) */
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
+/* Ladebildschirm, bis die Lektionen da sind (mindestens kurz, damit er nicht nur aufblitzt) */
+const shown = Date.now();
+load().then(() => setTimeout(() => { $('#splash').classList.add('gone'); setTimeout(() => $('#splash').hidden = true, 400); }, Math.max(0, 800 - (Date.now() - shown))));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 </script>
 </body>
