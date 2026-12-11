@@ -129,6 +129,8 @@ button{cursor:pointer}
 #dash .head{flex:none;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:14px}
 #dash .head h1{font-size:24px}
 #dash .head p{display:none}
+#dash .head p.dnote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:6px;font-size:14px;line-height:1.35;color:#FFEA00;white-space:pre-line}
+#dash .head p.dnote[hidden]{display:none}
 #dash .back{margin:0 0 0 -8px;min-height:40px}
 #dash .in{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-top:14px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 32px)}
 #dash .modes,#dash .tools,#dash .metarow,#dash .bar{flex:none}
@@ -192,7 +194,7 @@ button{cursor:pointer}
 <section class="scr r" id="dash">
   <div class="head"><div class="wrap">
     <button class="back" data-back><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Lektionen</button>
-    <h1 id="d-name"></h1><p id="d-sub"></p>
+    <h1 id="d-name"></h1><p id="d-sub"></p><p class="dnote" id="d-note" hidden></p>
   </div></div>
   <div class="in">
     <div class="modes" role="group" aria-label="Lernart">
@@ -231,7 +233,7 @@ async function load() {
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
     LESSONS = (j.lessons || []).filter(l => l && l.name && Array.isArray(l.words) && l.words.length)
-      .map(l => ({ id: String(l.id), name: String(l.name), lang: String(l.lang || 'Fremdsprache'), added: +l.added || 0,
+      .map(l => ({ id: String(l.id), name: String(l.name), lang: String(l.lang || 'Fremdsprache'), added: +l.added || 0, note: String(l.note || '').trim(),
         words: l.words.filter(w => w && w.f && w.g).map(w => [String(w.g), String(w.f)]) }))
       .filter(l => l.words.length).sort((a, b) => b.added - a.added);
   } catch (e) { LESSONS = null; }
@@ -257,6 +259,7 @@ function open(id) {
   const saved = store.get(errKey()) || [];
   errors = new Set(L.words.map((w, i) => saved.includes(w[1]) ? i : -1).filter(i => i >= 0)); deck = 'all';
   $('#d-name').textContent = L.name; $('#d-sub').textContent = `${L.lang} · ${L.words.length} Wörter`;
+  const dn = $('#d-note'); dn.textContent = L.note; dn.hidden = !L.note;
   mode = 'cards'; dir = 'd2f'; start();
   $('#dash').scrollTop = 0; $('#dash').classList.remove('r');
 }
